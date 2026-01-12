@@ -1,0 +1,99 @@
+/* Admin Events Page Styles */
+.admin-events-page {
+    padding: 1rem 0;
+}
+
+.filter-controls {
+    background: #f8f9fa;
+    padding: 1rem;
+    margin: 1rem 0;
+    border-radius: 4px;
+    border: 1px solid #e9ecef;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.filter-controls label {
+    font-weight: bold;
+    margin: 0;
+}
+
+.filter-controls select {
+    max-width: 200px;
+}
+
+.filter-info {
+    margin-left: auto;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.events-table {
+    margin: 2rem 0;
+}
+
+.events-table table {
+    background: white;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.events-table th {
+    background: #343a40;
+    color: white;
+    border: none;
+    padding: 1rem;
+}
+
+.events-table td {
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+.badge-info {
+    background: #17a2b8;
+    color: white;
+}
+
+.badge-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.badge-success {
+    background: #28a745;
+    color: white;
+}
+
+.badge-warning {
+    background: #ffc107;
+    color: #212529;
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    margin: 0 0.25rem;
+}
+
+.debug-info {
+    background: #f8f9fa;
+    padding: 1rem;
+    margin: 2rem 0;
+    border-radius: 4px;
+    border: 1px solid #e9ecef;
+}
+
+.debug-info h3 {
+    margin-top: 0;
+    color: #495057;
+} 

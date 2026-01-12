@@ -1,0 +1,63 @@
+{# Example Template - Demonstrating Intelligent CSS Loading #}
+{% extends 'partials/base.html.twig' %}
+
+{# Example 1: Load CSS based on page type #}
+{% block stylesheets %}
+    {# Import the CSS loader macros #}
+    {% import 'partials/css-loader.html.twig' as css_loader %}
+    
+    {# Automatically determine page type and load appropriate CSS #}
+    {% set page_type = css_loader.getPageType(page) %}
+    {% set additional_css = css_loader.getAdditionalCSS(page) %}
+    
+    {# Load CSS for this specific page type #}
+    {{ css_loader.loadPageCSS(page_type, additional_css|split(',')) }}
+    
+    {# Call parent to load base CSS #}
+    {{ parent() }}
+{% endblock %}
+
+{% block content %}
+    <div class="page-container">
+        <h1>{{ page.title }}</h1>
+        {{ page.content|raw }}
+        
+        <div class="css-info">
+            <h3>CSS Loading Information</h3>
+            <p><strong>Page Type:</strong> {{ page_type }}</p>
+            <p><strong>Additional CSS Sections:</strong> {{ additional_css }}</p>
+            <p><strong>Template:</strong> {{ page.template }}</p>
+        </div>
+        
+        <div class="usage-examples">
+            <h3>Usage Examples</h3>
+            
+            <h4>1. Automatic CSS Loading (Recommended)</h4>
+            <pre><code>{% verbatim %}{% block stylesheets %}
+    {% import 'partials/css-loader.html.twig' as css_loader %}
+    {% set page_type = css_loader.getPageType(page) %}
+    {% set additional_css = css_loader.getAdditionalCSS(page) %}
+    {{ css_loader.loadPageCSS(page_type, additional_css|split(',')) }}
+    {{ parent() }}
+{% endblock %}{% endverbatim %}</code></pre>
+            
+            <h4>2. Manual CSS Loading</h4>
+            <pre><code>{% verbatim %}{% block stylesheets %}
+    {% do assets.addCss('theme://css-compiled/features'~compress) %}
+    {% do assets.addCss('theme://css-compiled/components'~compress) %}
+    {{ parent() }}
+{% endblock %}{% endverbatim %}</code></pre>
+            
+            <h4>3. Conditional CSS Loading</h4>
+            <pre><code>{% verbatim %}{% block stylesheets %}
+    {% if page.header.event %}
+        {% do assets.addCss('theme://css-compiled/features'~compress) %}
+    {% endif %}
+    {% if page.header.forms %}
+        {% do assets.addCss('theme://css-compiled/components'~compress) %}
+    {% endif %}
+    {{ parent() }}
+{% endblock %}{% endverbatim %}</code></pre>
+        </div>
+    </div>
+{% endblock %} 

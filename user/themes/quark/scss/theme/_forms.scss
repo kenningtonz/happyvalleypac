@@ -1,0 +1,167 @@
+@import "../spectre/variables";
+@import "mixins";
+
+form {
+	.button-wrapper {
+		margin-top: 0.75rem;
+		margin-bottom: 1rem;
+	}
+
+	span.required {
+		color: $error-color;
+		font-weight: 700;
+		font-size: 1.2rem;
+	}
+
+	.form-input[type="range"] {
+		appearance: slider-horizontal;
+		&:focus {
+			box-shadow: none;
+			border: none;
+		}
+	}
+
+	// Enhanced form styling for Black & Orange Theme
+	.form-input,
+	.form-select,
+	.form-textarea {
+		border: 2px solid $border-color;
+		border-radius: 4px;
+		transition: all 0.3s ease;
+		
+		&:focus {
+			border-color: $primary-color;
+			box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+			outline: none;
+		}
+		
+		&:hover {
+			border-color: $primary-color-light;
+		}
+	}
+	
+	// Enhanced button styling
+	.btn,
+	button[type="submit"] {
+		background: $primary-color;
+		border: 2px solid $primary-color;
+		color: $light-color;
+		border-radius: 4px;
+		transition: all 0.3s ease;
+		font-weight: 600;
+		
+		&:hover {
+			background: $primary-color-dark;
+			border-color: $primary-color-dark;
+			transform: translateY(-2px);
+			box-shadow: 0 4px 12px rgba($primary-color, 0.3);
+		}
+		
+		&:active {
+			transform: translateY(0);
+		}
+		
+		&:focus {
+			outline: none;
+			box-shadow: 0 0 0 3px rgba($primary-color, 0.3);
+		}
+	}
+	
+	// Secondary button styling
+	.btn.btn-secondary {
+		background: $dark-color;
+		border-color: $dark-color;
+		
+		&:hover {
+			background: $secondary-color;
+			border-color: $secondary-color;
+			box-shadow: 0 4px 12px rgba($dark-color, 0.3);
+		}
+	}
+
+	/** Reset some defaults for Quark Theme **/
+	.form-group:not(.form-field-toggleable) {
+		.checkboxes {
+			display: inherit;
+
+			label {
+				display: inherit;
+				padding: (($control-size-sm - $line-height) * 0.5)
+					$control-padding-x (($control-size-sm - $line-height) * 0.5)
+					($control-icon-size + $control-padding-x);
+				margin: inherit;
+
+				&:before {
+					display: none;
+				}
+			}
+		}
+	}
+	
+	// Enhanced checkbox and radio styling
+	.form-checkbox,
+	.form-radio {
+		input[type="checkbox"],
+		input[type="radio"] {
+			&:checked + .form-icon {
+				background: $primary-color;
+				border-color: $primary-color;
+			}
+		}
+		
+		.form-icon {
+			border: 2px solid $border-color;
+			transition: all 0.3s ease;
+			
+			&:hover {
+				border-color: $primary-color;
+			}
+		}
+	}
+}
+
+#grav-login {
+	> form {
+		margin: 2rem auto 0;
+		max-width: 350px;
+		background: $light-color;
+		padding: 2rem;
+		border-radius: 8px;
+		box-shadow: 0 8px 32px rgba($dark-color, 0.1);
+		border: 2px solid $primary-color;
+	}
+	.form-label {
+		display: none;
+	}
+	.form-data {
+		margin: 1rem 0;
+	}
+	.form-input {
+		text-align: center;
+	}
+	.button-wrapper {
+		text-align: right;
+
+		.form-data.rememberme {
+			margin: 0;
+			float: left;
+		}
+	}
+
+	.login-form {
+		button[type="submit"] {
+			@include button-primary;
+			width: 100%;
+			padding: 0.75rem;
+			font-size: 1.1rem;
+		}
+	}
+
+	.twofa-form {
+		button[type="submit"]:first-child {
+			@include button-primary;
+			float: right;
+			margin-left: 4px;
+		}
+	}
+}

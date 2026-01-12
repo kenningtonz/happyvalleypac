@@ -1,0 +1,17 @@
+title: 'Happy Valley PAC'
+default_lang: en
+author:
+  name: 'Kennedy Adams'
+  email: kennedymmadams@gmail.com
+taxonomies: [type, category, tag]
+metadata:
+  description: 'The Happy Valley Parents Advisory Council (PAC) supports the education and welfare of the students at Happy Valley Elementary. '
+summary:
+  enabled: true
+  format: short
+  size: 300
+  delimiter: '==='
+redirects: null
+routes: null
+blog:
+  route: /blog

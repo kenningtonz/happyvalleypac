@@ -1,0 +1,29 @@
+title: Progress Bar
+"@extends": modular
+
+form:
+    fields:
+        tabs:
+            type: tabs
+            active: 1
+
+            fields:
+                content:
+                    fields:
+                        header.label:
+                            type: text
+                            label: Progress Label
+                            default: ""
+
+                        header.progress_value:
+                            type: range
+                            label: Progress Value
+                            min: 0
+                            max: 100
+                            step: 1
+                            default: 0
+
+                        header.progress_max:
+                            type: number
+                            label: Max Value
+                            default: 100

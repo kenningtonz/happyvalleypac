@@ -1,0 +1,40 @@
+{% set carousel_id = id is defined ? id : 'carousel-' ~ random() %}
+{% set total = images|length %}
+
+<div class="carousel" id="{{ carousel_id }}">
+  {# Carousel radio buttons #}
+  {% for i in 1..total %}
+    <input class="carousel-locator"
+           id="{{ carousel_id }}-slide-{{ i }}"
+           type="radio"
+           name="{{ carousel_id }}-radio"
+           hidden
+           {% if i == 1 %}checked{% endif %}>
+  {% endfor %}
+
+  <div class="carousel-container">
+    {% for image in images %}
+      {% set i = loop.index %}
+      {% set prev = loop.index == 1 ? total : loop.index - 1 %}
+      {% set next = loop.index == total ? 1 : loop.index + 1 %}
+
+      <figure class="carousel-item">
+        <label class="item-prev btn btn-action btn-lg" for="{{ carousel_id }}-slide-{{ prev }}">
+          <i class="icon icon-arrow-left"></i>
+        </label>
+        <label class="item-next btn btn-action btn-lg" for="{{ carousel_id }}-slide-{{ next }}">
+          <i class="icon icon-arrow-right"></i>
+        </label>
+        <img class="img-responsive rounded"
+             src="{{ image.url }}"
+             alt="{{ image.alt|default('Carousel image ' ~ i) }}">
+      </figure>
+    {% endfor %}
+  </div>
+
+  <div class="carousel-nav">
+    {% for i in 1..total %}
+      <label class="nav-item text-hide c-hand" for="{{ carousel_id }}-slide-{{ i }}">{{ i }}</label>
+    {% endfor %}
+  </div>
+</div>

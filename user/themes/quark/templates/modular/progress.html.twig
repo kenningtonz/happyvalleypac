@@ -1,0 +1,22 @@
+
+<section class="modular card">
+
+{{page.content|raw}}
+
+  <div id="countdown-wrap">
+    <div id="goal">${{ page.header.progress_max|number_format }}</div>
+    <div id="glass">
+      <div id="progress" style="width: {{ (page.header.progress_value / page.header.progress_max * 100)|round(1) }}%">
+      </div>
+    </div>
+    <div class="goal-stat">
+      <span class="goal-number">{{ (page.header.progress_value / page.header.progress_max * 100)|round(1) }}%</span>
+      <span class="goal-label">Funded</span>
+    </div>
+    <div class="goal-stat">
+      <span class="goal-number">${{ page.header.progress_value|number_format }}</span>
+      <span class="goal-label">Raised</span>
+    </div>
+  </div>
+</section>
+

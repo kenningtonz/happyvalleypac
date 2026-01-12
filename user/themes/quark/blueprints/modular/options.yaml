@@ -1,0 +1,34 @@
+title: Options Module
+"@extends": default
+
+form:
+    fields:
+        tabs:
+            type: tabs
+            active: 1
+
+            fields:
+                content:
+                    type: tab
+                    title: Content
+
+                    fields:
+                        header.title:
+                            type: text
+                            label: Module Title
+
+                        header.options:
+                            name: options
+                            type: list
+                            label: Options
+                            fields:
+                                .name:
+                                    type: text
+                                    label: Name
+                                .images:
+                                    type: file
+                                    label: Images
+                                    destination: "user/data/option-images"
+                                    multiple: true
+                                    accept:
+                                        - image/*

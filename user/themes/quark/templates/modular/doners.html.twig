@@ -1,0 +1,22 @@
+
+{% set grid_size = theme_var('grid-size') %}
+{% set columns = page.header.class == 'small' ? 'col-3 col-md-4 col-sm-6' : 'col-4 col-md-6 col-sm-12'  %}
+<section class="modular {{ page.header.class}}">
+    {{page.content|raw}}
+    
+    <div class="donors-grid">
+        {% for doner in page.header.doners|sort((a, b) => b.amount > a.amount) %}
+            <div class="donor-card">
+                {% if doner.logo %}
+                    <div class="donor-logo">
+                        <img src="{{ url('user/data/doners-logos/' ~ doner.logo) }}" alt="{{ doner.name }}">
+                    </div>
+                {% endif %}
+                <div class="donor-info">
+                    <h3 class="donor-name">{{ doner.name }}</h3>
+                    <div class="donor-amount">${{ doner.amount|number_format }}</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>

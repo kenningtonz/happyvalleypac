@@ -1,0 +1,12 @@
+@use "../spectre/forms" as *;
+@use "../spectre/buttons" as *;
+
+.search-input,
+[data-grav-field="array"] input,
+[data-grav-field="array"] textarea {
+	@extend .form-input;
+}
+
+.button {
+	@extend .btn;
+}

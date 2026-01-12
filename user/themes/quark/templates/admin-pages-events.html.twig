@@ -1,0 +1,142 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block content %}
+    <div class="admin-events-page">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <h1>Event Pages Management</h1>
+                    <p>This page shows all pages with type "event" for easy management.</p>
+                </div>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="filter-controls">
+                        <label for="event-filter">Filter by Subtype:</label>
+                        <select id="event-filter" class="form-control">
+                            <option value="all">All Events</option>
+                            <option value="fundraising">Fundraising Only</option>
+                            <option value="general">General Only</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Events Table -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="events-table">
+                        {% set all_pages = page.find('/').children() %}
+                        {% set event_pages = all_pages.filter(p => p.header.type == 'event') %}
+                        
+                        <p><strong>Total Event Pages Found:</strong> {{ event_pages|length }}</p>
+                        
+                        {% if event_pages|length > 0 %}
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Path</th>
+                                        <th>Subtype</th>
+                                        <th>Start Date</th>
+                                        <th>Published</th>
+                                        <th>Template</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for event in event_pages %}
+                                        <tr class="event-row" data-subtype="{{ event.header.event.subtype ?? 'general' }}">
+                                            <td><strong>{{ event.title }}</strong></td>
+                                            <td><code>{{ event.route }}</code></td>
+                                            <td>
+                                                {% if event.header.event.subtype %}
+                                                    <span class="badge badge-info">{{ event.header.event.subtype }}</span>
+                                                {% else %}
+                                                    <span class="badge badge-secondary">general</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if event.header.event.start %}
+                                                    {{ event.header.event.start|date('M j, Y') }}
+                                                {% else %}
+                                                    <span class="text-muted">no date</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if event.header.published %}
+                                                    <span class="badge badge-success">Yes</span>
+                                                {% else %}
+                                                    <span class="badge badge-warning">No</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><code>{{ event.header.template }}</code></td>
+                                            <td>
+                                                <a href="{{ admin_route('/pages' ~ event.route) }}" class="btn btn-sm btn-primary">
+                                                    <i class="fa fa-edit"></i> Edit
+                                                </a>
+                                                {% if event.routable %}
+                                                    <a href="{{ base_url_relative_frontend ~ event.route }}" target="_blank" class="btn btn-sm btn-info">
+                                                        <i class="fa fa-eye"></i> View
+                                                    </a>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <strong>No event pages found!</strong> 
+                                <p>This means either:</p>
+                                <ul>
+                                    <li>No pages have <code>type: event</code> in their frontmatter</li>
+                                    <li>All event pages are unpublished</li>
+                                    <li>There's an issue with the page structure</li>
+                                </ul>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Debug Info -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="debug-info">
+                        <h3>Debug Information</h3>
+                        <p><strong>All Pages Count:</strong> {{ all_pages|length }}</p>
+                        <p><strong>Event Pages Count:</strong> {{ event_pages|length }}</p>
+                        <p><strong>Current Filter:</strong> <span id="current-filter">All Events</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterSelect = document.getElementById('event-filter');
+            const eventRows = document.querySelectorAll('.event-row');
+            const currentFilterSpan = document.getElementById('current-filter');
+
+            function filterEvents() {
+                const selectedValue = filterSelect.value;
+                currentFilterSpan.textContent = filterSelect.options[filterSelect.selectedIndex].text;
+
+                eventRows.forEach(row => {
+                    const subtype = row.dataset.subtype;
+                    if (selectedValue === 'all' || subtype === selectedValue) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
+
+            filterSelect.addEventListener('change', filterEvents);
+        });
+    </script>
+{% endblock %} 

@@ -1,0 +1,102 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block stylesheets %}
+    {# Features CSS for event styling #}
+    {% do assets.addCss('theme://css-compiled/features'~compress) %}
+    {{ parent() }}
+{% endblock %}
+
+{% block content %}
+    <div class="event-page">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="event-header">
+                        <h1>{{ page.title }}</h1>
+                        
+                        {% if page.header.event.start %}
+                            <div class="event-date">
+                                <i class="fa fa-calendar"></i>
+                                {{ page.header.event.start|date('F j, Y') }}
+                                {% if page.header.event.end %}
+                                    - {{ page.header.event.end|date('F j, Y') }}
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                        
+                        {% if page.header.event.location %}
+                            <div class="event-location">
+                                <i class="fa fa-map-marker"></i>
+                                {% if page.header.event.locationURL %}
+                                    <a href="{{ page.header.event.locationURL }}" target="_blank" rel="noopener">
+                                        {{ page.header.event.location }}
+                                    </a>
+                                {% else %}
+                                    {{ page.header.event.location }}
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="event-content">
+                        {% if page.header.event.image %}
+                            <div class="event-image">
+                                <img src="{{ page.media[page.header.event.image].url() }}" 
+                                     alt="{{ page.title }}" 
+                                     class="event-featured-image">
+                            </div>
+                        {% endif %}
+                        
+                        <div class="event-description">
+                            {{ page.content|raw }}
+                        </div>
+                        
+                        {# Calendar Export Buttons #}
+                        {% if page.header.event.start %}
+                            {% set eventData = {
+                                'title': page.title,
+                                'start': page.header.event.start,
+                                'end': page.header.event.end,
+                                'description': page.content|striptags|slice(0, 200),
+                                'location': page.header.event.location
+                            } %}
+                            <div class="calendar-export-section">
+                                <h3>Add to Calendar</h3>
+                                {{ calendarExport.getCalendarExportButtons(eventData)|raw }}
+                            </div>
+                        {% endif %}
+                        
+                        {% if page.media %}
+                            <div class="event-attachments">
+                                <h3>Event Materials</h3>
+                                <div class="attachment-grid">
+                                    {% for attachment in page.media %}
+                                        {% if attachment.type == 'image' %}
+                                            <div class="attachment-item">
+                                                <a href="{{ attachment.url }}" target="_blank" rel="noopener">
+                                                    <img src="{{ attachment.url }}" alt="{{ attachment.name }}" class="attachment-thumbnail">
+                                                    <span class="attachment-name">{{ attachment.name }}</span>
+                                                </a>
+                                            </div>
+                                        {% else %}
+                                            <div class="attachment-item">
+                                                <a href="{{ attachment.url }}" target="_blank" rel="noopener" class="attachment-link">
+                                                    <i class="fa fa-file-pdf-o"></i>
+                                                    <span class="attachment-name">{{ attachment.name }}</span>
+                                                </a>
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %} 

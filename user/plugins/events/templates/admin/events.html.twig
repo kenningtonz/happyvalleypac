@@ -1,0 +1,311 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block titlebar %}
+    <div class="button-bar">
+        <a class="button" href="{{ admin_route('/') }}"><i class="fa fa-reply"></i> {{ "PLUGIN_ADMIN.BACK"|tu }}</a>
+        <a class="button" href="#" data-remodal-target="add-event-modal"><i class="fa fa-plus"></i> {{ "PLUGIN_ADMIN.ADD"|tu }}</a>
+    </div>
+    <h1><i class="fa fa-fw fa-calendar"></i> {{ "PLUGIN_EVENTS.EVENTS_MANAGEMENT"|tu }}</h1>
+{% endblock %}
+
+{% block content %}
+    <div class="events-admin">
+        <div class="events-list">
+            {% if events|length > 0 %}
+                <div class="table-responsive">
+                    <table class="no-wrap">
+                        <thead>
+                            <tr>
+                                <th>{{ "PLUGIN_ADMIN.TITLE"|tu }}</th>
+                                <th>{{ "PLUGIN_EVENTS.START_DATE"|tu }}</th>
+                                <th>{{ "PLUGIN_EVENTS.END_DATE"|tu }}</th>
+                                <th>{{ "PLUGIN_EVENTS.LOCATION"|tu }}</th>
+                                <th>{{ "PLUGIN_ADMIN.STATUS"|tu }}</th>
+                                <th>{{ "PLUGIN_ADMIN.ACTIONS"|tu }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in events %}
+                                <tr data-event-id="{{ event.id }}">
+                                    <td>
+                                        <a href="{{ admin_route('/pages/' ~ event.route|trim('/')) }}" class="event-title">
+                                            {{ event.title }}
+                                        </a>
+                                    </td>
+                                    <td>{{ event.header.event.start|date('M j, Y g:i A') }}</td>
+                                    <td>{{ event.header.event.end|date('M j, Y g:i A') }}</td>
+                                    <td>{{ event.header.event.location|default('N/A') }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ event.published ? 'success' : 'warning' }}">
+                                            {{ event.published ? 'PLUGIN_ADMIN.PUBLISHED'|tu : 'PLUGIN_ADMIN.DRAFT'|tu }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ admin_route('/pages/' ~ event.route|trim('/')) }}" class="button button-small" title="{{ "PLUGIN_ADMIN.EDIT"|tu }}">
+                                            <i class="fa fa-pencil"></i>
+                                        </a>
+                                        <a href="#" class="button button-small" data-remodal-target="edit-event-modal" data-event="{{ event|json_encode }}" title="{{ "PLUGIN_ADMIN.EDIT"|tu }}">
+                                            <i class="fa fa-edit"></i>
+                                        </a>
+                                        <a href="#" class="button button-small button-danger" data-remodal-target="delete-event-modal" data-event-id="{{ event.id }}" title="{{ "PLUGIN_ADMIN.DELETE"|tu }}">
+                                            <i class="fa fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="no-events">
+                    <p>{{ "PLUGIN_EVENTS.NO_EVENTS_FOUND"|tu }}</p>
+                    <a href="#" class="button" data-remodal-target="add-event-modal">
+                        <i class="fa fa-plus"></i> {{ "PLUGIN_EVENTS.CREATE_FIRST_EVENT"|tu }}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Add Event Modal -->
+    <div class="remodal" data-remodal-id="add-event-modal" data-remodal-options="hashTracking: false">
+        <form method="post" action="{{ admin_route('/events/add') }}">
+            <h1>{{ "PLUGIN_EVENTS.ADD_NEW_EVENT"|tu }}</h1>
+            
+            <div class="form-field">
+                <label for="event-title">{{ "PLUGIN_ADMIN.TITLE"|tu }}</label>
+                <input type="text" id="event-title" name="event[title]" required>
+            </div>
+            
+            <div class="form-field">
+                <label for="event-description">{{ "PLUGIN_EVENTS.DESCRIPTION"|tu }}</label>
+                <textarea id="event-description" name="event[description]" rows="3"></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="event-start-date">{{ "PLUGIN_EVENTS.START_DATE"|tu }}</label>
+                    <input type="datetime-local" id="event-start-date" name="event[start_date]" required>
+                </div>
+                
+                <div class="form-field">
+                    <label for="event-end-date">{{ "PLUGIN_EVENTS.END_DATE"|tu }}</label>
+                    <input type="datetime-local" id="event-end-date" name="event[end_date]">
+                </div>
+            </div>
+            
+            <div class="form-field">
+                <label for="event-location">{{ "PLUGIN_EVENTS.LOCATION"|tu }}</label>
+                <input type="text" id="event-location" name="event[location]">
+            </div>
+            
+            <div class="form-field">
+                <label for="event-status">{{ "PLUGIN_ADMIN.STATUS"|tu }}</label>
+                <select id="event-status" name="event[status]">
+                    <option value="scheduled">{{ "PLUGIN_EVENTS.STATUS_SCHEDULED"|tu }}</option>
+                    <option value="draft">{{ "PLUGIN_ADMIN.STATUS_DRAFT"|tu }}</option>
+                    <option value="postponed">{{ "PLUGIN_EVENTS.STATUS_POSTPONED"|tu }}</option>
+                    <option value="cancelled">{{ "PLUGIN_EVENTS.STATUS_CANCELLED"|tu }}</option>
+                </select>
+            </div>
+            
+            <div class="button-bar">
+                <button type="submit" class="button primary">{{ "PLUGIN_ADMIN.SAVE"|tu }}</button>
+                <a class="button" data-remodal-action="cancel">{{ "PLUGIN_ADMIN.CANCEL"|tu }}</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Edit Event Modal -->
+    <div class="remodal" data-remodal-id="edit-event-modal" data-remodal-options="hashTracking: false">
+        <form method="post" action="{{ admin_route('/events/edit') }}">
+            <h1>{{ "PLUGIN_EVENTS.EDIT_EVENT"|tu }}</h1>
+            
+            <input type="hidden" id="edit-event-id" name="event[id]">
+            
+            <div class="form-field">
+                <label for="edit-event-title">{{ "PLUGIN_ADMIN.TITLE"|tu }}</label>
+                <input type="text" id="edit-event-title" name="event[title]" required>
+            </div>
+            
+            <div class="form-field">
+                <label for="edit-event-description">{{ "PLUGIN_EVENTS.DESCRIPTION"|tu }}</label>
+                <textarea id="edit-event-description" name="event[description]" rows="3"></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="edit-event-start-date">{{ "PLUGIN_EVENTS.START_DATE"|tu }}</label>
+                    <input type="datetime-local" id="edit-event-start-date" name="event[start_date]" required>
+                </div>
+                
+                <div class="form-field">
+                    <label for="edit-event-end-date">{{ "PLUGIN_EVENTS.END_DATE"|tu }}</label>
+                    <input type="datetime-local" id="edit-event-end-date" name="event[end_date]">
+                </div>
+            </div>
+            
+            <div class="form-field">
+                <label for="edit-event-location">{{ "PLUGIN_EVENTS.LOCATION"|tu }}</label>
+                <input type="text" id="edit-event-location" name="event[location]">
+            </div>
+            
+            <div class="form-field">
+                <label for="edit-event-status">{{ "PLUGIN_ADMIN.STATUS"|tu }}</label>
+                <select id="edit-event-status" name="event[status]">
+                    <option value="scheduled">{{ "PLUGIN_EVENTS.STATUS_SCHEDULED"|tu }}</option>
+                    <option value="draft">{{ "PLUGIN_ADMIN.STATUS_DRAFT"|tu }}</option>
+                    <option value="postponed">{{ "PLUGIN_EVENTS.STATUS_POSTPONED"|tu }}</option>
+                    <option value="cancelled">{{ "PLUGIN_EVENTS.STATUS_CANCELLED"|tu }}</option>
+                </select>
+            </div>
+            
+            <div class="button-bar">
+                <button type="submit" class="button primary">{{ "PLUGIN_ADMIN.SAVE"|tu }}</button>
+                <a class="button" data-remodal-action="cancel">{{ "PLUGIN_ADMIN.CANCEL"|tu }}</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Delete Event Modal -->
+    <div class="remodal" data-remodal-id="delete-event-modal" data-remodal-options="hashTracking: false">
+        <h1>{{ "PLUGIN_EVENTS.DELETE_EVENT"|tu }}</h1>
+        <p>{{ "PLUGIN_EVENTS.DELETE_EVENT_CONFIRMATION"|tu }}</p>
+        
+        <form method="post" action="{{ admin_route('/events/delete') }}">
+            <input type="hidden" id="delete-event-id" name="event[id]">
+            
+            <div class="button-bar">
+                <button type="submit" class="button button-danger">{{ "PLUGIN_ADMIN.DELETE"|tu }}</button>
+                <a class="button" data-remodal-action="cancel">{{ "PLUGIN_ADMIN.CANCEL"|tu }}</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .events-admin {
+            padding: 20px;
+        }
+        
+        .events-list {
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .no-events {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .event-title {
+            color: #007cba;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .event-title:hover {
+            text-decoration: underline;
+        }
+        
+        .form-field {
+            margin-bottom: 20px;
+        }
+        
+        .form-field label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-field input,
+        .form-field textarea,
+        .form-field select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-row .form-field {
+            flex: 1;
+        }
+        
+        .button-bar {
+            margin-top: 30px;
+            text-align: right;
+        }
+        
+        .button-bar .button {
+            margin-left: 10px;
+        }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle edit event modal
+            const editModal = document.querySelector('[data-remodal-id="edit-event-modal"]');
+            if (editModal) {
+                editModal.addEventListener('opened', function() {
+                    const eventData = JSON.parse(this.querySelector('[data-event]').dataset.event);
+                    
+                    document.getElementById('edit-event-id').value = eventData.id;
+                    document.getElementById('edit-event-title').value = eventData.title;
+                    document.getElementById('edit-event-description').value = eventData.header.description || '';
+                    document.getElementById('edit-event-location').value = eventData.header.event.location || '';
+                    document.getElementById('edit-event-status').value = eventData.header.event.status || 'scheduled';
+                    
+                    // Format dates for datetime-local inputs
+                    if (eventData.header.event.start) {
+                        const startDate = new Date(eventData.header.event.start);
+                        document.getElementById('edit-event-start-date').value = startDate.toISOString().slice(0, 16);
+                    }
+                    
+                    if (eventData.header.event.end) {
+                        const endDate = new Date(eventData.header.event.end);
+                        document.getElementById('edit-event-end-date').value = endDate.toISOString().slice(0, 16);
+                    }
+                });
+            }
+            
+            // Handle delete event modal
+            const deleteModal = document.querySelector('[data-remodal-id="delete-event-modal"]');
+            if (deleteModal) {
+                deleteModal.addEventListener('opened', function() {
+                    const eventId = this.querySelector('[data-event-id]').dataset.eventId;
+                    document.getElementById('delete-event-id').value = eventId;
+                });
+            }
+        });
+    </script>
+{% endblock %} 

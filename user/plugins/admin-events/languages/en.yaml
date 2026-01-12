@@ -1,0 +1,3 @@
+PLUGIN_ADMIN_EVENTS:
+    EVENTS: "Events"
+    EVENTS_DESCRIPTION: "Manage all event pages" 

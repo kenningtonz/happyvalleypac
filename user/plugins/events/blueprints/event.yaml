@@ -1,0 +1,81 @@
+title: Event
+'@extends':
+    type: default
+    context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        event:
+          type: tab
+          title: Event
+          fields:
+            header.event.dt-section:
+              type: section
+              title: Date & Time
+              underline: true
+            header.event.is_ongoing:
+              label: Ongoing Event
+              type: toggle
+              default: 0
+              options:
+                1: Yes
+                0: No
+              title: Ongoing Event
+              help: Check this if this is an ongoing event without specific start/end dates.
+              validate:
+                type: bool
+            header.event.start:
+              type: datetime
+              label: Start
+              help: Use the date selector to enter a start date and time for this event. Leave empty for ongoing events.
+            header.event.end:
+              type: datetime
+              label: End
+              help: Use the date selector to enter an end date and time for this event. Leave empty for ongoing events.
+            header.event.repeat:
+              type: text
+              label: Repeat
+              help: Using MTWRFSU to specify what days of the week this event repeats. For example, MWF.
+              placeholder: MTWRFSU
+        
+            header.event.ticket-section:
+              type: section
+              underline: true
+              title: Ticket
+            header.event.ticket_show:
+              label: Show
+              type: select
+              options:
+                "hidden": "Hidden"
+                "free": "Free"
+                "price": "Price"
+              title: Show events as free, price or just without information
+            header.event.ticket_price:
+              type: text
+              label: Price
+              placeholder: "9.00 $"
+            header.event.ticket_link:
+              type: text
+              label: Ticket Link
+              help: Paste link to Ticketsystem here
+            header.event.location-section:
+              type: section
+              title: Location
+              underline: true
+            header.event.location:
+              type: text
+              label: Location
+              help: Where is this event located? If you enter an address it will be geocoded below.
+            header.event.coordinates:
+              type: text
+              label: Coordinates
+              placeholder: Latitude, Longitude
+              help: These are automatically generated from the location field.
+            header.event.city:
+              type: hidden
+            header.event.zip:
+              type: hidden
+            header.event.country:
+              type: hidden

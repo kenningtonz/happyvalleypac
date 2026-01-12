@@ -1,0 +1,138 @@
+@import "../spectre/variables";
+
+// Sticky Footer solution
+body.sticky-footer {
+	height: 100%;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+
+	#page-wrapper {
+		flex: 1 0 auto;
+	}
+}
+
+footer {
+	background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+	// border-top: 3px solid $primary-color;
+	border-top: 1px solid rgba(102, 102, 102, 0.2);
+	color: $dark-color;
+	padding: 2rem 0.75rem;
+	margin-top: 2rem;
+
+	.footer-content {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.footer-section-full {
+		width: 100%;
+	}
+
+	.footer-section-half {
+		width: 100%;
+	}
+
+	.footer-sections-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.5rem;
+	}
+
+	.footer-section {
+		h3 {
+			color: $dark-color;
+			font-size: 1.1rem;
+			font-weight: 600;
+			margin: 0 0 0.75rem 0;
+			padding-bottom: 0.5rem;
+			border-bottom: 2px solid $primary-color;
+		}
+	}
+
+	.contact-item {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.5rem;
+		margin-bottom: 0.5rem;
+
+		i {
+			color: $primary-color;
+			width: 16px;
+			text-align: center;
+			font-size: 1rem;
+			margin-top: 0.1rem;
+			flex-shrink: 0;
+		}
+
+		.contact-label {
+			color: $dark-color;
+			font-weight: 600;
+			min-width: 70px;
+			font-size: 0.85rem;
+			flex-shrink: 0;
+		}
+
+		a {
+			color: $primary-color;
+			text-decoration: none;
+			font-size: 0.85rem;
+			word-break: break-word;
+			transition: all 0.2s ease;
+
+			&:hover {
+				color: darken($primary-color, 15%);
+				text-decoration: underline;
+			}
+		}
+	}
+
+	.footer-bottom {
+		text-align: center;
+		padding-top: 1.25rem;
+		border-top: 1px solid rgba($primary-color, 0.2);
+		color: $gray-color;
+		font-size: 0.8rem;
+
+		p {
+			margin: 0;
+		}
+	}
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+	#footer {
+		padding: 1.5rem 0 0.75rem;
+		margin-top: 1.5rem;
+
+		.footer-content {
+			gap: 1rem;
+			margin-bottom: 1rem;
+		}
+
+		.footer-sections-row {
+			grid-template-columns: 1fr;
+			gap: 1rem;
+		}
+
+		.footer-section h3 {
+			font-size: 1rem;
+			margin-bottom: 0.5rem;
+		}
+
+		.contact-item {
+			margin-bottom: 0.25rem;
+
+			a {
+				font-size: 0.8rem;
+			}
+		}
+
+		.footer-bottom {
+			padding-top: 1rem;
+		}
+	}
+}

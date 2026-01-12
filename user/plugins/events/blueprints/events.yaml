@@ -1,0 +1,117 @@
+title: Events
+'@extends':
+    type: default
+    context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        events:
+          type: tab
+          title: Events
+          fields:
+            header.content.events_management_section:
+              type: section
+              title: Manage Existing Events
+              underline: true
+            
+            header.content.events_list:
+              type: list
+              label: Current Events
+              help: Shows all event subpages under this Events page
+              options: '@self.children'
+              fields:
+                .event_title:
+                  type: text
+                  label: Event Title
+                  readonly: true
+                
+                .event_type:
+                  type: text
+                  label: Event Type
+                  readonly: true
+                
+                .event_start_date:
+                  type: datetime
+                  label: Start Date
+                  readonly: true
+                
+                .event_end_date:
+                  type: datetime
+                  label: End Date
+                  readonly: true
+                
+                .event_location:
+                  type: text
+                  label: Location
+                  readonly: true
+                
+                .event_status:
+                  type: select
+                  label: Status
+                  options:
+                    'scheduled': Scheduled
+                    'draft': Draft
+                    'postponed': Postponed
+                    'cancelled': Cancelled
+      
+            
+            header.content.events_per_page:
+              type: number
+              label: Events Per Page
+              help: Number of events to display per page
+              default: 10
+              validate:
+                min: 1
+                max: 100
+            
+            header.content.show_event_summary:
+              type: toggle
+              label: Show Event Summary
+              help: Display event summary information
+              highlight: 1
+              default: 1
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+            
+            header.content.show_event_subtype:
+              type: toggle
+              label: Show Event Subtype
+              help: Display event subtype information
+              highlight: 1
+              default: 1
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+            
+            header.content.events_sort_order:
+              type: select
+              label: Sort Order
+              help: How to sort the events
+              default: start_date
+              options:
+                'start_date': Start Date (Earliest First)
+                'start_date_desc': Start Date (Latest First)
+                'title': Title (A-Z)
+                'title_desc': Title (Z-A)
+                'type': Event Type
+                'status': Status
+                'created': Created Date
+                'modified': Modified Date
+            
+            
+            header.content.show_only_event_types:
+              type: selectize
+              label: Show Only These Event Types
+              help: Select which event types to display. Leave empty to show all types.
+              multiple: true
+              options:
+                'general': General Events
+                'fundraiser': Fundraisers
+              default: []

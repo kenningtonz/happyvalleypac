@@ -1,0 +1,16 @@
+state: enabled
+email: kennedymmadams@gmail.com
+fullname: 'Kennedy Adams'
+title: Developer
+hashed_password: $2y$12$6nyvI59zarxfdUiogVk84.iXKHu3LPwck9xyJL13bMxg2GAH6yLqi
+language: en
+content_editor: default
+twofa_enabled: false
+twofa_secret: RNF3OYHCS6GDZYI7ZCOI2QNV2W54Y57W
+avatar: {  }
+access:
+  site:
+    login: true
+  admin:
+    login: true
+    super: true

@@ -1,0 +1,139 @@
+<article class="event-card event-type-{{ page.header.event.type|default('general') }}">
+    {% set image = page.media.images|first %}
+    {% if image != null and page.parent.header.content.show_event_images %}
+        <div class="event-image">
+            <a href="{{ page.url }}">
+                {{ image.cropZoom(400,250).html }}
+            </a>
+            {% if page.header.event.start and not page.header.event.is_ongoing and page.parent.header.content.show_event_dates %}
+                {% set hasSpecificDay = page.header.event.start|date('j') != '1' or page.header.event.start|date('H:i:s') != '00:00:00' %}
+                
+                {% if hasSpecificDay %}
+                    <div class="event-date-badge">
+                        <span class="event-day">{{ page.header.event.start|td(null, config.plugins.events.event_item.day) }}</span>
+                        <span class="event-month">{{ page.header.event.start|td(null, config.plugins.events.event_item.month) }}</span>
+                    </div>
+                {% else %}
+                    <div class="event-date-badge month-year-only">
+                        <span class="event-month-year">{{ page.header.event.start|date('M Y') }}</span>
+                    </div>
+                {% endif %}
+            {% endif %}
+            {% if page.header.event.is_ongoing and page.parent.header.content.show_ongoing_events %}
+                <div class="event-ongoing-badge">
+                    <span>{{ "PLUGIN_EVENTS.EVENTS.ONGOING"|t }}</span>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="event-content">
+        {% if page.header.event.type and page.parent.header.content.show_event_type_badges %}
+            <div class="event-type-badge event-type-{{ page.header.event.type }}">
+                <i class="las la-{{ page.header.event.type == 'fundraiser' ? 'heart' : 'calendar' }}"></i>
+                <span>{{ ("PLUGIN_EVENTS.EVENT_TYPE_" ~ page.header.event.type|upper)|t }}</span>
+            </div>
+        {% endif %}
+
+        {% if page.header.event.subtype and page.parent.header.content.show_event_subtype %}
+            <div class="event-subtype-badge event-subtype-{{ page.header.event.subtype }}">
+                <i class="las la-tag"></i>
+                <span>{{ page.header.event.subtype|titleize }}</span>
+            </div>
+        {% endif %}
+
+        {% if page.header.event.start and not page.header.event.is_ongoing and page.parent.header.content.show_event_dates %}
+            <div class="event-time-info">
+                <div class="event-datetime">
+                    <i class="las la-clock"></i>
+                    <time datetime="{{ page.header.event.start|date("c") }}">
+                        {% if page.header.event.end %}
+                            {{ page.header.event.start|td(null, config.plugins.events.event_item.time) }} - {{ page.header.event.end|td(null, config.plugins.events.event_item.time) }}
+                        {% else %}
+                            {{ page.header.event.start|td(null, config.plugins.events.event_item.time) }}
+                        {% endif %}
+                    </time>
+                </div>
+                {% if page.header.event.start|date("Y") != "now"|date("Y") %}
+                    <div class="event-year">{{ page.header.event.start|date("Y") }}</div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if page.header.event.is_ongoing and page.parent.header.content.show_ongoing_events %}
+            <div class="event-ongoing-info">
+                <div class="event-ongoing-status">
+                    <i class="las la-infinity"></i>
+                    <span>{{ "PLUGIN_EVENTS.EVENTS.ONGOING_STATUS"|t }}</span>
+                </div>
+                {% if page.header.event.start and page.parent.header.content.show_event_dates %}
+                    <div class="event-ongoing-since">
+                        <i class="las la-calendar-plus"></i>
+                        <span>{{ "PLUGIN_EVENTS.EVENTS.ONGOING_SINCE"|t(page.header.event.start|date("M j, Y")) }}</span>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <h2 class="event-title">
+            <a href="{{ page.url }}">{{ page.title }}</a>
+        </h2>
+
+        {% if (config.plugins.events.event_meta.display_location) and (page.header.event.location is not empty) and page.parent.header.content.show_event_locations %}
+            <div class="event-location">
+                <i class="las la-map-marker"></i>
+                <span>{{ page.header.event.location }}</span>
+            </div>
+        {% endif %}
+
+        {% if page.header.event.coordinates %}
+            <div class="event-coordinates" style="display: none;">
+                {{ page.header.event.coordinates }}
+            </div>
+        {% endif %}
+
+        {% if page.parent.header.content.show_event_summary %}
+            <div class="event-summary">
+                {{ page.summary(150)|raw }}
+            </div>
+        {% endif %}
+
+        {% if page.taxonomy.category and config.plugins.events.event_sidebar.enable_categories and page.parent.header.content.show_event_categories %}
+            <div class="event-categories">
+                {% for category in page.taxonomy.category %}
+                    <a href="{{ page.url|rtrim('/') }}/category{{ config.system.param_sep }}{{ category }}" class="event-category-tag">{{ category }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if page.header.event.freq is defined or page.header.event.repeat is defined %}
+            <div class="event-recurring">
+                <i class="las la-redo"></i>
+                {% if page.header.event.freq is defined %}
+                    <span>{{ ("PLUGIN_EVENTS.EVENTS.FREQ_"~page.header.event.freq|upper)|t }}</span>
+                {% endif %}
+                {% if page.header.event.repeat is defined %}
+                    <span>{{ page.header.event.repeat }}</span>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="event-actions">
+            <a href="{{ page.url }}" class="event-read-more">
+                {{ "PLUGIN_EVENTS.EVENTS.MORE_INFORMATION"|t }}
+                <i class="las la-arrow-right"></i>
+            </a>
+            
+            {% if page.header.event.start %}
+                {% set eventData = {
+                    'title': page.title,
+                    'start': page.header.event.start,
+                    'end': page.header.event.end,
+                    'description': page.summary(200),
+                    'location': page.header.event.location
+                } %}
+                {{ calendarExport.getCalendarExportButtons(eventData)|raw }}
+            {% endif %}
+        </div>
+    </div>
+</article>

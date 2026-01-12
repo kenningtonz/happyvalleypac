@@ -1,0 +1,100 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block stylesheets %}
+    {# Features CSS for event styling #}
+    {% do assets.addCss('theme://css-compiled/features'~compress) %}
+    {{ parent() }}
+{% endblock %}
+
+{% block content %}
+        <h1>{{ page.title }}</h1>
+        {{ page.content|raw }}
+
+        <!-- Events -->
+        <section class="modular">
+        <h2>Upcoming Events</h2>
+            {% set all_events = page.collection() %}
+            
+            {# Apply ordering by start date and separate events #}
+            {% set all_events = all_events.order('header.event.start', 'asc') %}
+            {% set upcoming_events = [] %}
+            {% set events_without_dates = [] %}
+                        {% set past_events = [] %}
+            
+       {% for event in all_events %}
+                {% if event.header.event.start and event.header.event.start != "" %}
+                    {% set event_date = event.header.event.start|date('U') %}
+                    {% set current_date = 'now'|date('U') %}
+                    {% if event_date >= current_date %}
+                        {% set upcoming_events = upcoming_events|merge([event]) %}
+                    {% else %}
+                        {% set past_events = past_events|merge([event]) %}
+                    {% endif %}
+                {% else %}
+                    {% set events_without_dates = events_without_dates|merge([event]) %}
+                {% endif %}
+            {% endfor %}
+
+                  {# Sort upcoming events: 2025 first, then 2026 #}
+            {# {% set upcoming_2025 = [] %}
+            {% set upcoming_2026 = [] %}
+            {% for event in upcoming_events %}
+                {% set event_year = event.header.event.start|date('Y') %}
+                {% if event_year == '2025' %}
+                    {% set upcoming_2025 = upcoming_2025|merge([event]) %}
+                {% else %}
+                    {% set upcoming_2026 = upcoming_2026|merge([event]) %}
+                {% endif %}
+            {% endfor %}
+            {% set upcoming_events = upcoming_2025|merge(upcoming_2026) %} #}
+            
+            {% if upcoming_events|length > 0 or events_without_dates|length > 0 %}
+                   {# Show events without dates last #}
+                {% for event in events_without_dates %}
+                    {% include 'partials/event-item.html.twig' with {
+                        event: event,
+                        show_image: true,
+                        show_date: true,
+                        show_location: true,
+                        show_description: true,
+                        card_style: 'default'
+                    } %}
+                {% endfor %}
+                {# Show dated upcoming events first #}
+                {% for event in upcoming_events %}
+                    {% include 'partials/event-item.html.twig' with {
+                        event: event,
+                        show_image: true,
+                        show_date: true,
+                        show_location: true,
+                        show_description: true,
+                        card_style: 'default'
+                    } %}
+                {% endfor %}
+                
+         
+
+            {% else %}
+                <div class="no-events">
+                    <p class="text-muted">No events scheduled at this time.</p>
+                </div>
+            {% endif %}
+        </section>
+
+          <!-- Past Events -->
+        {# {% if past_events|length > 0 %}
+            <section class="modular">
+                <h2>Past Events</h2>
+                {% for event in past_events %}
+                    {% include 'partials/event-item.html.twig' with {
+                        event: event,
+                        show_image: true,
+                        show_date: true,
+                        show_location: true,
+                        show_description: true,
+                        card_style: 'past'
+                    } %}
+                {% endfor %}
+            </section>
+        {% endif %} #}
+{% endblock %}

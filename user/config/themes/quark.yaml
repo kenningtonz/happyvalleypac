@@ -1,0 +1,20 @@
+enabled: true
+production-mode: true
+grid-size: grid-lg
+header-fixed: false
+header-animated: true
+header-dark: false
+header-transparent: false
+sticky-footer: true
+blog-page: /blog
+spectre:
+  exp: true
+  icons: false
+custom_logo:
+  user/themes/quark/images/logo/tiger.png:
+    name: tiger.png
+    full_path: tiger.png
+    type: image/png
+    size: 9596
+    path: user/themes/quark/images/logo/tiger.png
+custom_logo_mobile: {  }

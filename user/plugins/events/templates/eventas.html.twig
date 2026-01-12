@@ -1,0 +1,84 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% do assets.addCss('plugin://events/assets/events-modern.css') %}
+{% endblock %}
+
+{% set collection = page.collection() %}
+{% set show_breadcrumbs = header_var('show_breadcrumbs', [page, events])|defined(true) %}
+{% set show_pagination = header_var('show_pagination', [page, events])|defined(true) %}
+{% set show_sidebar = header_var('show_sidebar', [page, events])|defined(true)  %}
+
+{# Apply admin-configured filters to the collection #}
+{% if page.header.content.enable_type_filtering and page.header.content.show_only_event_types %}
+    {% set filtered_collection = collection.filter({ 'header.event.type': page.header.content.show_only_event_types }) %}
+{% else %}
+    {% set filtered_collection = collection %}
+{% endif %}
+
+{% if page.header.content.enable_status_filtering and page.header.content.show_only_statuses %}
+    {% set filtered_collection = filtered_collection.filter({ 'header.event.status': page.header.content.show_only_statuses }) %}
+{% endif %}
+
+{% if page.header.content.enable_ongoing_filtering %}
+    {% if page.header.content.show_ongoing_events %}
+        {# Show both ongoing and scheduled events #}
+    {% else %}
+        {# Filter out ongoing events #}
+        {% set filtered_collection = filtered_collection.filter({ 'header.event.is_ongoing': false }) %}
+    {% endif %}
+{% endif %}
+
+{% if page.header.content.enable_date_filtering and page.header.content.show_future_events_only %}
+    {% set now = 'now'|date('Y-m-d H:i:s') %}
+    {% if page.header.content.days_ahead_to_show > 0 %}
+        {% set future_date = 'now'|date_modify('+' ~ page.header.content.days_ahead_to_show ~ ' days')|date('Y-m-d H:i:s') %}
+        {% set filtered_collection = filtered_collection.filter({ 'header.event.end': '>=' ~ now, 'header.event.end': '<=' ~ future_date }) %}
+    {% else %}
+        {% set filtered_collection = filtered_collection.filter({ 'header.event.end': '>=' ~ now }) %}
+    {% endif %}
+{% endif %}
+
+{% block content %}
+	{% if show_breadcrumbs and config.plugins.breadcrumbs.enabled %}
+		{% include 'partials/breadcrumbs.html.twig' %}
+	{% endif %}
+
+	{{ page.content|raw }}
+
+<div class="events-container">
+	<div class="events-header">
+		<h1 class="events-title">{{ page.title }}</h1>
+		{% if filtered_collection|length != 0 %}
+			<p class="events-count">{{ "PLUGIN_EVENTS.EVENTS.EVENTS_COUNT"|t(filtered_collection|length) }}</p>
+		{% endif %}
+	</div>
+
+	<section class="events-listing">
+	{% if filtered_collection|length != 0 %}
+		<div class="events-grid">
+			{% for event in filtered_collection %}
+				{% include 'partials/event_item.html.twig' with { 'page': event, 'single': false } %}
+			{% endfor %}
+		</div>
+	{% else %}
+		<div class="no-events">
+			<div class="no-events-icon">📅</div>
+			<h3>{{ "PLUGIN_EVENTS.EVENTS.NO_EVENTS_TITLE"|t }}</h3>
+			<p>{{ ("PLUGIN_EVENTS.EVENTS.NO_EVENTS_CONTENT"|t(uri.param('category')))|markdown }}</p>
+		</div>
+	{% endif %}
+	</section>
+
+	{#{% include 'partials/events_sidebar.html.twig' with { 'page': page.parent } %}#}
+</div>
+
+{# Render the pagination list #}
+{% if show_pagination and config.plugins.pagination.enabled and filtered_collection.params.pagination %}
+<div id="listing-footer">
+    {% include 'partials/pagination.html.twig' with { base_url: page.url, pagination: filtered_collection.params.pagination } %}
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,37 @@
+title: Doners Module
+"@extends": default
+
+form:
+    fields:
+        tabs:
+            type: tabs
+            active: 1
+
+            fields:
+                content:
+                    type: tab
+                    title: Content
+
+                    fields:
+                        header.title:
+                            type: text
+                            label: Module Title
+
+                        header.doners:
+                            name: doners
+                            type: list
+                            label: Doners
+                            fields:
+                                .name:
+                                    type: text
+                                    label: Name
+                                .amount:
+                                    type: number
+                                    label: Amount
+                                .logo:
+                                    type: file
+                                    label: Logo
+                                    destination: "user/data/doners-logos"
+                                    multiple: false
+                                    accept:
+                                        - image/*

@@ -1,0 +1,96 @@
+
+<section class="modular">
+    {{page.content|raw}}
+
+    {# Create collection with explicit ordering by start date #}
+    {% set all_events = page.collection() %}
+
+    {# Apply ordering to the existing collection #}
+
+    {% if all_events|length > 0 %}
+        {# Filter events based on show_date setting #}
+        {% set filtered_events = [] %}
+          {% if page.header.content.show_date %}
+            {% set all_events = all_events.order('header.event.start', 'asc') %}
+          {% endif %}
+        {% for event in all_events %}
+            {% if page.header.content.show_date %}
+                {# Only show future events with dates when show_date is true #}
+                {% if event.header.event.start and event.header.event.start != "" %}
+                    {% set event_date = event.header.event.start|date('U') %}
+                    {% set current_date = 'now'|date('U') %}
+                    {% if event_date >= current_date %}
+                        {% set filtered_events = filtered_events|merge([event]) %}
+                    {% endif %}
+                {% endif %}
+            {% else %}
+                {# Show all events when show_date is false #}
+                {% set filtered_events = filtered_events|merge([event]) %}
+            {% endif %}
+        {% endfor %}
+        
+
+        
+        {% if filtered_events|length > 0 %}
+            {# Sort events: 2025 first, then 2026 #}
+            {% set events_2025 = [] %}
+            {% set events_2026 = [] %}
+            {% for event in filtered_events %}
+                {% if event.header.event.start and event.header.event.start != "" %}
+                    {% set event_year = event.header.event.start|date('Y') %}
+                    {% if event_year == '2025' %}
+                        {% set events_2025 = events_2025|merge([event]) %}
+                    {% else %}
+                        {% set events_2026 = events_2026|merge([event]) %}
+                    {% endif %}
+                {% else %}
+                    {# Events without dates go with 2025 events #}
+                    {% set events_2025 = events_2025|merge([event]) %}
+                {% endif %}
+            {% endfor %}
+            {% set sorted_events = events_2025|merge(events_2026) %}
+            
+            {# Apply limit if specified #}
+            {% set display_events = sorted_events %}
+            {% if page.header.content.event_limit %}
+                {% set display_events = sorted_events|slice(0, page.header.content.event_limit) %}
+            {% endif %}
+
+            <div class="events">
+                {% for event in display_events %}
+                    {% include 'partials/event-item.html.twig' with {
+                        event: event,
+                        show_image: page.header.content.show_image,
+                        show_date: page.header.content.show_date,
+                        show_location: page.header.content.show_location,
+                        show_description: page.header.content.show_description,
+                        card_style: page.header.content.card_style
+                    } %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-events">
+                <p>No events available at the moment. Check back soon!</p>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="no-events">
+            <p>No upcoming events at the moment. Check back soon!</p>
+        </div>
+    {% endif %}
+
+    {% if page.header.content.card_style == "preview" %}
+        <div class="events-more">
+            <a href="/events" class="btn btn-primary">View All Events →</a>
+        </div>
+    {% endif %}
+        
+        {# <!-- Image Modal -->
+    <div id="imageModal" class="image-modal">
+            <div class="image-modal-content">
+                <span class="image-modal-close">&times;</span>
+                <img id="modalImage" src="" alt="">
+                <div class="image-modal-caption"></div>
+            </div>
+    </div> #}
+</section> 

@@ -1,0 +1,62 @@
+rules:
+  slug:
+    pattern: '[a-zA-Zа-яA-Я0-9_\-]+'
+    min: 1
+    max: 200
+
+form:
+  validation: loose
+  fields:
+    section:
+      type: section
+      title: Events Management
+
+    title:
+      type: text
+      label: Page Title
+      help: Title for the events management page
+      validate:
+        required: true
+
+    folder:
+      type: text
+      label: Folder Name
+      help: Folder name for the events management page
+      validate:
+        rule: slug
+        required: true
+
+    route:
+      type: parents
+      label: Parent Page
+      classes: fancy
+      validate:
+        required: true
+
+    name:
+      type: select
+      classes: fancy
+      label: Page Template
+      help: Template to use for this page
+      options:
+        'admin-events': 'Admin Events Management'
+        'events': 'Events Listing'
+      validate:
+        required: true
+
+    visible:
+      type: toggle
+      label: Visible
+      help: Whether this page should be visible in navigation
+      highlight: ''
+      default: ''
+      options:
+        '': Auto
+        1: Yes
+        0: No
+      validate:
+        type: bool
+        required: true
+
+    blueprint:
+      type: blueprint 

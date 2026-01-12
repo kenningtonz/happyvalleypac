@@ -1,0 +1,409 @@
+name: Events
+version: 1.1.9
+description: "The **Events** plugin provides events for a Grav site using event frontmatter."
+icon: calendar
+author:
+  name: Michael
+  email: pikim@web.de
+  url:
+homepage: https://github.com/pikim/grav-plugin-events
+demo:
+keywords: events, calendar, ics, plugin
+bugs: https://github.com/pikim/grav-plugin-events/issues
+license: MIT
+
+dependencies:
+  - datetools
+  - translate-date
+
+form:
+  validation: loose
+  fields:
+    tabs:
+      type: tabs
+      active: 1
+
+      fields:
+        setup:
+          type: tab
+          title: Processing
+          fields:
+
+#            processing_section:
+#              type: section
+#              title: Processing
+#              underline: true
+#            event_template_types:
+#              type: text
+#              label: Event Template Types
+#              help: What templates should be checked for event related content?
+#              default: event
+#            display_months_out:
+#              type: text
+#              label: Months Out to Display Events
+#              help: In integer form, how many months out should repeating dates display?
+#              default: 3
+#              placeholder: 3
+#            enable_single_event_filter:
+#              type: toggle
+#              label: Enable Single Event Filter
+#              highlight: 1
+#              default: 1
+#              options:
+#                1: Enabled
+#                0: Disabled
+#              validate:
+#                type: bool
+#
+#            collections_section:
+#              type: section
+#              title: Collections
+#              underline: true
+#            filter_combinator:
+#              type: text
+#              label: Filter Combinator
+#              default: and
+#            events_collection:
+#              type: text
+#              label: Events Collection
+#              default: "'@page': '/events'"
+#
+            events_section:
+              type: section
+              title: Events
+              underline: true
+            events_subpage:
+              type: text
+              label: Events subpage
+              help: Subpage under which the events listing is available.
+              default: "/events"
+
+            icalendar_section:
+              type: section
+              title: iCalendars
+              underline: true
+            icalendar_folder:
+              type: text
+              label: Virtual folder for iCalendar events (DO NOT USE FOR OWN CONTENT!)
+              help: Folder where the events are being stored. Will be (partially) deleted and recreated when events shall be updated.
+              default: "/ical"
+            icalendar_update:
+              type: toggle
+              label: Update virtual folder. Will be automatically reset after saving.
+              help: "'All' updates all events. 'New' creates events that don't exist, yet. 'None' saves the admin settings only."
+              highlight: 1
+              default: 0
+              options:
+                2: All
+                1: New
+                0: None
+              validate:
+                type: int
+            icalendars:
+              type: editor
+              label: iCalendar files
+              help: The files that will be parsed for event creation. Must only be one file per line.
+              codemirror:
+                mode: "text/plain"
+                indentUnit: 0
+                lineNumbers: true
+                styleActiveLine: true
+              default: ""
+            icalendar_recurrence:
+              type: toggle
+              label: Recurrence handling
+              help: "'file' creates a dedicated event folder/file for each repeating/recurring event instance (on disk). 'virtual' creates one event folder/file and repeating/recurring events virtually (in RAM)."
+              highlight: 0
+              default: 0
+              options:
+                0: file
+                1: virtual
+              validate:
+                type: bool
+
+            misc_section:
+              type: section
+              title: Miscellaneous
+              underline: true
+            enable_geocoding:
+              type: toggle
+              label: Enable address geocoding
+              highlight: 1
+              default: 0
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+            api_key:
+              type: text
+              label: Google Maps API key
+              help: API key for address translation. Google for 'maps api key' to learn how to get one.
+              default: none
+
+        formatting:
+          type: tab
+          title: Date Formatting
+          fields:
+
+            calendar:
+              type: section
+              title: Calendar
+              underline: true
+            calendar.first_dow:
+              type: radio
+              label: First day of the week
+              default: 0
+              options:
+                5: Saturday
+                6: Sunday
+                0: Monday
+            calendar.day_char:
+              type: number
+              label: Day name length
+              help: Show only the first n characters of the day name (0 to show full name).
+              default: 0
+              validate:
+                min: 0
+                max: 20
+            calendar.month_char:
+              type: number
+              label: Month name length
+              help: Show only the first n characters of the month name (0 to show full name).
+              default: 0
+              validate:
+                min: 0
+                max: 20
+            calendar.header:
+              type: text
+              label: Header
+              default: F Y
+            calendar.anchor_title:
+              type: text
+              label: Anchor Title
+              default: l, F j, Y
+            calendar.details.title:
+              type: text
+              label: Details Day Title
+              default: l, F j
+            calendar.details.time:
+              type: text
+              label: Details Time of Day
+              default: g:ia
+
+            event_item:
+              type: section
+              title: Event Item
+              underline: true
+            event_item.date:
+              type: text
+              label: Event Date
+              default: l, F j, Y
+            event_item.day:
+              type: text
+              label: Events Date Box Day
+              default: d
+            event_item.month:
+              type: text
+              label: Events Date Box Month
+              default: M
+            event_item.time:
+              type: text
+              label: Events Date Box Time
+              default: g:ia
+
+            event_meta:
+              type: section
+              title: Event Meta
+              underline: true
+            event_meta.until:
+              type: text
+              label: Until
+              default: F j, Y
+            event_meta.display_location:
+              type: toggle
+              label: Display Event Location
+              highlight: 1
+              default: 0
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+
+            event_sidebar:
+              type: section
+              title: Event Sidebar
+              underline: true
+            event_sidebar.enable_categories:
+              type: toggle
+              label: Enable Event Categories
+              highlight: 1
+              default: 0
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+            event_sidebar.header:
+              type: text
+              label: Header
+              default: l, F j
+            event_sidebar.time:
+              type: text
+              label: Time
+              default: g:ia
+
+        admin:
+          type: tab
+          title: Admin Interface
+          fields:
+            admin_section:
+              type: section
+              title: Admin Interface Settings
+              underline: true
+            
+            enable_admin_events_list:
+              type: toggle
+              label: Enable Admin Events List
+              help: Show a list of all events in the admin interface
+              highlight: 1
+              default: 1
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+            
+            admin_events_per_page:
+              type: number
+              label: Events Per Page (Admin)
+              help: Number of events to show per page in admin lists
+              default: 20
+              validate:
+                min: 5
+                max: 100
+            
+            admin_show_event_summary:
+              type: toggle
+              label: Show Event Summary in Admin
+              help: Display event summary information in admin edit forms
+              highlight: 1
+              default: 1
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+            
+            admin_quick_actions:
+              type: toggle
+              label: Enable Quick Actions
+              help: Show quick action buttons in admin interface
+              highlight: 1
+              default: 1
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+
+        admin_events_page:
+          type: tab
+          title: Admin Events Page
+          fields:
+            admin_events_page_section:
+              type: section
+              title: Admin Events Page Settings
+              underline: true
+            
+            enable_admin_events_page:
+              type: toggle
+              label: Enable Admin Events Page
+              help: Create a dedicated admin page for events management
+              highlight: 1
+              default: 1
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+            
+            admin_events_page_title:
+              type: text
+              label: Admin Events Page Title
+              help: Title for the admin events management page
+              default: "Events Management"
+            
+            admin_events_page_description:
+              type: textarea
+              label: Admin Events Page Description
+              help: Description for the admin events management page
+              default: "Manage all your events from this centralized interface."
+
+        calendar_export:
+          type: tab
+          title: Calendar Export
+          fields:
+            calendar_export_section:
+              type: section
+              title: Calendar Export Settings
+              underline: true
+            
+            calendar_export_enabled:
+              type: toggle
+              label: Enable Calendar Export
+              help: Show "Add to Calendar" buttons on events
+              highlight: 1
+              default: 1
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+            
+            show_google_calendar:
+              type: toggle
+              label: Show Google Calendar Button
+              help: Display button to add events to Google Calendar
+              highlight: 1
+              default: 1
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+            
+            show_apple_calendar:
+              type: toggle
+              label: Show Apple Calendar Button
+              help: Display button to add events to Apple Calendar
+              highlight: 1
+              default: 1
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+            
+            show_ics_download:
+              type: toggle
+              label: Show ICS Download Button
+              help: Display button to download ICS file
+              highlight: 1
+              default: 1
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+            
+            button_style:
+              type: select
+              label: Button Style
+              help: Choose the visual style for calendar export buttons
+              default: modern
+              options:
+                modern: Modern
+                classic: Classic
+                minimal: Minimal

@@ -1,0 +1,59 @@
+{# Past Events Partial Template
+   Usage: {% include 'partials/past-events.html.twig' with {collection: page.collection(), title: 'Past Events', show_count: true, limit: 10, card_style: 'default'} %}
+   
+   Parameters:
+   - collection: The collection of events to filter (default: page.collection())
+   - title: Title for the past events section (default: 'Past Events')
+   - show_count: Boolean to show/hide event count (default: true)
+   - limit: Maximum number of past events to display (default: 10)
+   - card_style: Style variant for event items (default: 'default')
+   - show_ongoing: Boolean to include ongoing events (default: false)
+#}
+
+{% set collection = collection ?? page.collection() %}
+{% set title = title ?? 'Past Events' %}
+{% set show_count = show_count ?? true %}
+{% set limit = limit ?? 10 %}
+{% set card_style = card_style ?? 'default' %}
+{% set show_ongoing = show_ongoing ?? false %}
+
+{% set current_date = 'now'|date('U') %}
+{% set past_events = [] %}
+
+{# Filter for past events #}
+{% for event in collection %}
+    {% if event.header.event.start %}
+        {% set event_date = event.header.event.start|date('U') %}
+        {% if event_date < current_date %}
+            {% if show_ongoing or event.header.event.isOngoing != true %}
+                {% set past_events = past_events|merge([event]) %}
+            {% endif %}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+
+{# Sort past events by date (most recent first) - using simple sort then reverse #}
+{% set past_events = past_events|sort|reverse %}
+
+{# Limit the number of events displayed #}
+{% set past_events = past_events|slice(0, limit) %}
+
+{% if past_events|length > 0 %}
+    <section class="past-events modular">
+                <h2 class="">
+                    {{ title }}
+                </h2>
+                <div class="events-grid">
+                    {% for event in past_events %}
+                        {% include 'partials/event-item.html.twig' with {
+                            event: event,
+                            show_image: true,
+                            show_date: true,
+                            show_location: true,
+                            show_description: false,
+                            card_style: "past"
+                        } %}
+                    {% endfor %}
+                </div>
+    </section>
+{% endif %} 

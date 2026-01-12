@@ -1,0 +1,61 @@
+{# CSS Loader Partial - Intelligent CSS loading based on page type and content #}
+
+{# Define which CSS sections are needed for different page types #}
+{% macro loadPageCSS(page_type, additional_sections = []) %}
+    {% set compress = theme_var('production-mode') ? '.min.css' : '.css' %}
+    
+    {# Core and layout CSS are always loaded in base.html.twig #}
+    
+    {# Load CSS based on page type #}
+    {% if page_type == 'blog' or page_type == 'blog-item' %}
+        {% do assets.addCss('theme://css-compiled/components'~compress) %}
+    {% endif %}
+    
+    {% if page_type == 'events' or page_type == 'event' or page_type == 'fundraising' %}
+        {% do assets.addCss('theme://css-compiled/features'~compress) %}
+    {% endif %}
+    
+    {% if page_type == 'modular' %}
+        {% do assets.addCss('theme://css-compiled/components'~compress) %}
+    {% endif %}
+    
+    {# Load additional CSS sections if specified #}
+    {% for section in additional_sections %}
+        {% if section in ['core', 'layout', 'components', 'features', 'responsive'] %}
+            {% do assets.addCss('theme://css-compiled/'~section~compress) %}
+        {% endif %}
+    {% endfor %}
+{% endmacro %}
+
+{# Function to determine page type based on template and content #}
+{% macro getPageType(page) %}
+    {% if page.template == 'blog' or page.template == 'blog-item' %}
+        {% if page.template == 'blog-item' %}blog-item{% else %}blog{% endif %}
+    {% elseif page.template == 'events' or page.template == 'event' %}
+        {% if page.template == 'event' %}event{% else %}events{% endif %}
+    {% elseif page.template == 'fundraising' %}fundraising
+    {% elseif page.template == 'modular' %}modular
+    {% elseif page.template == 'default' %}default
+    {% else %}custom
+    {% endif %}
+{% endmacro %}
+
+{# Function to get additional CSS sections based on page content #}
+{% macro getAdditionalCSS(page) %}
+    {% set additional = [] %}
+    
+    {# Check for specific content that might need additional CSS #}
+    {% if page.header.event %}
+        {% set additional = additional|merge(['features']) %}
+    {% endif %}
+    
+    {% if page.header.forms or page.content|contains('form') %}
+        {% set additional = additional|merge(['components']) %}
+    {% endif %}
+    
+    {% if page.header.mobile_menu or page.content|contains('mobile') %}
+        {% set additional = additional|merge(['responsive']) %}
+    {% endif %}
+    
+    {{ additional|join(',') }}
+{% endmacro %} 

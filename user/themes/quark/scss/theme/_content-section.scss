@@ -1,0 +1,99 @@
+@import "../spectre/variables";
+
+/* Page Title Styling - Centered H1 */
+.page-container
+/* Reusable Content Section Styles */
+.content-section {
+	margin-top: 2rem;
+
+	/* Markdown Content Styling */
+	h2 {
+		color: $dark-color;
+		font-size: 1.75rem;
+		font-weight: 600;
+		margin: 2rem 0 1rem 0;
+		padding-bottom: 0.5rem;
+		border-bottom: 2px solid $primary-color;
+
+		&:first-child {
+			margin-top: 0;
+		}
+	}
+
+	h3 {
+		color: $dark-color;
+		font-size: 1.25rem;
+		font-weight: 600;
+		margin: 1.5rem 0 0.75rem 0;
+	}
+
+	p {
+		margin: 0 0 1rem 0;
+		color: $body-font-color;
+		line-height: 1.6;
+
+		&.small-text {
+			font-size: 0.9rem;
+			color: $gray-color;
+		}
+	}
+
+	ul {
+		margin: 0 0 1rem 1.5rem;
+
+		li {
+			margin-bottom: 0.5rem;
+			color: $body-font-color;
+			line-height: 1.5;
+		}
+	}
+
+	/* Inline Links and Emails */
+	a {
+		color: $primary-color;
+		text-decoration: none;
+		transition: color 0.2s ease;
+
+		&:hover {
+			color: darken($primary-color, 10%);
+			text-decoration: underline;
+		}
+
+		/* Email links styling */
+		&[href^="mailto:"] {
+			color: $primary-color;
+			font-weight: 500;
+
+			&:hover {
+				text-decoration: underline;
+			}
+		}
+	}
+
+	// /* Bold text */
+	// strong {
+	// 	color: $dark-color;
+	// 	font-weight: 600;
+	// }
+
+	// /* Italic text */
+	// em {
+	// 	color: $gray-color;
+	// 	font-style: italic;
+	// }
+}
+
+/* Responsive Design for Page Container */
+.page-container {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 2rem;
+
+	@media (max-width: 768px) {
+		padding: 1rem;
+
+		h1 {
+			font-size: 2rem;
+		}
+	}
+}

@@ -1,0 +1,90 @@
+<section class="modular">
+    {{page.content|raw}}
+    
+    <div class="options-grid">
+        {% for option in page.header.options %}
+            <div class="option-card">
+                <h3 class="option-title">{{ option.name }}</h3>
+                
+                {% if option.images %}
+                    <div class="option-gallery" data-option="{{ loop.index }}">
+                        <div class="gallery-main">
+                            <img src="{{ url('user/data/option-images/' ~ option.images[0]) }}" alt="{{ option.name }} - Main Image" class="main-image" data-option="{{ loop.index }}">
+                        </div>
+                        {% if option.images|length > 1 %}
+                            <div class="gallery-navigation">
+                                <button class="nav-arrow nav-prev" data-option="{{ loop.index }}">‹</button>
+                                <div class="gallery-thumbnails">
+                                    {% for image in option.images %}
+                                        <div class="thumbnail-item {% if loop.first %}active{% endif %}" data-image="{{ url('user/data/option-images/' ~ image) }}" data-option="{{ loop.parent.loop.index }}" data-index="{{ loop.index0 }}">
+                                            <img src="{{ url('user/data/option-images/' ~ image) }}" alt="{{ option.name }} - Image {{ loop.index }}" class="thumbnail-image">
+                                            <div class="thumbnail-overlay">
+                                                <span class="click-hint">Tap to view</span>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                <button class="nav-arrow nav-next" data-option="{{ loop.index }}">›</button>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add click event listeners to all thumbnail items
+    const thumbnails = document.querySelectorAll('.thumbnail-item');
+    
+    thumbnails.forEach(thumbnail => {
+        thumbnail.addEventListener('click', function() {
+            const imageUrl = this.getAttribute('data-image');
+            const optionIndex = this.getAttribute('data-option');
+            
+            // Update active thumbnail
+            const optionGallery = this.closest('.option-gallery');
+            optionGallery.querySelectorAll('.thumbnail-item').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Find the corresponding main image and update it
+            const mainImage = document.querySelector(`.main-image[data-option="${optionIndex}"]`);
+            if (mainImage) {
+                mainImage.src = imageUrl;
+            }
+        });
+    });
+    
+    // Add navigation arrow functionality
+    const prevButtons = document.querySelectorAll('.nav-prev');
+    const nextButtons = document.querySelectorAll('.nav-next');
+    
+    prevButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const optionIndex = this.getAttribute('data-option');
+            const gallery = document.querySelector(`.option-gallery[data-option="${optionIndex}"]`);
+            const activeThumb = gallery.querySelector('.thumbnail-item.active');
+            const prevThumb = activeThumb.previousElementSibling;
+            
+            if (prevThumb && prevThumb.classList.contains('thumbnail-item')) {
+                prevThumb.click();
+            }
+        });
+    });
+    
+    nextButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const optionIndex = this.getAttribute('data-option');
+            const gallery = document.querySelector(`.option-gallery[data-option="${optionIndex}"]`);
+            const activeThumb = gallery.querySelector('.thumbnail-item.active');
+            const nextThumb = activeThumb.nextElementSibling;
+            
+            if (nextThumb && nextThumb.classList.contains('thumbnail-item')) {
+                nextThumb.click();
+            }
+        });
+    });
+});
+</script>

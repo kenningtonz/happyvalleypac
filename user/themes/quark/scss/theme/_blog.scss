@@ -1,0 +1,250 @@
+@import "../spectre/variables";
+@import "mixins";
+/** Extra columns spacing **/
+.extra-spacing:not(.col-12),
+:not(.col12) > .e-content {
+	padding-right: 1rem;
+
+	@include breakpoint(md) {
+		padding-right: 0;
+	}
+}
+
+/** Breadcrumbs styling - Enhanced for Black & Orange Theme **/
+#breadcrumbs {
+	padding-left: 0;
+	display: flex;
+	align-items: center;
+	margin-top: -1rem;
+	margin-bottom: 1rem;
+
+	i {
+		display: none;
+	}
+
+	span,
+	a {
+		padding: 0 0.5rem;
+		&:first-child {
+			padding-left: 0;
+		}
+	}
+
+	span,
+	a {
+		&:not(:first-child)::before {
+			color: $primary-color; // Orange separators
+			content: "/";
+			padding-right: 1rem;
+		}
+	}
+	
+	a {
+		color: $primary-color;
+		transition: color 0.3s ease;
+		
+		&:hover {
+			color: $primary-color-dark;
+		}
+	}
+}
+
+/** Blog Listing - Enhanced for Black & Orange Theme **/
+.blog-listing {
+	.bricklayer-column {
+		padding-left: 0px;
+		padding-right: 25px;
+	}
+	.card {
+		margin-bottom: 25px;
+		border: 0;
+		box-shadow: 0 10px 45px -9px rgba($dark-color, 0.15);
+		border-radius: 8px;
+		transition: all 0.3s ease;
+		overflow: hidden;
+		
+		&:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 15px 60px -12px rgba($primary-color, 0.2);
+		}
+		
+		.card-header {
+			background: $dark-color;
+			color: $light-color;
+			padding: 1.5rem;
+			
+			h3 {
+				color: $light-color;
+				border-bottom: none;
+				margin: 0;
+				
+				a {
+					color: $light-color;
+					
+					&:hover {
+						color: $primary-color;
+					}
+				}
+			}
+		}
+		
+		.card-body {
+			padding: 1.5rem;
+		}
+		
+		.card-footer {
+			background: rgba($primary-color, 0.1);
+			border-top: 1px solid rgba($primary-color, 0.2);
+			padding: 1rem 1.5rem;
+		}
+	}
+
+	.card-footer {
+		text-align: right;
+	}
+
+	.blog-date {
+		font-size: 13px;
+		color: $primary-color;
+		font-weight: 600;
+	}
+
+	.label {
+		background: $primary-color;
+		color: $light-color;
+		border-radius: 4px;
+		padding: 0.25rem 0.5rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+}
+
+/** Blog Item - Enhanced for Black & Orange Theme **/
+.content-title {
+	margin-bottom: 2rem;
+
+	h2 {
+		margin-bottom: 0.5rem;
+		border-bottom: 3px solid $primary-color;
+		padding-bottom: 0.5rem;
+	}
+}
+
+.label {
+	font-size: 12px;
+	text-transform: uppercase;
+	background: $primary-color;
+	color: $light-color;
+	padding: 0.25rem 0.5rem;
+	border-radius: 4px;
+	font-weight: 600;
+}
+
+/** Pagination - Enhanced for Black & Orange Theme **/
+ul.pagination {
+	justify-content: center;
+	
+	li {
+		margin: 0 0.25rem;
+		
+		a {
+			border: 2px solid $border-color;
+			color: $dark-color;
+			border-radius: 4px;
+			transition: all 0.3s ease;
+			
+			&:hover {
+				border-color: $primary-color;
+				color: $primary-color;
+				background: rgba($primary-color, 0.05);
+			}
+		}
+		
+		&.active a {
+			background: $primary-color;
+			border-color: $primary-color;
+			color: $light-color;
+		}
+	}
+}
+
+.prev-next {
+	margin-top: 4rem;
+	
+	.prev,
+	.next {
+		background: $dark-color;
+		color: $light-color;
+		padding: 1rem 1.5rem;
+		border-radius: 4px;
+		text-decoration: none;
+		transition: all 0.3s ease;
+		display: inline-block;
+		margin: 0 0.5rem;
+		
+		&:hover {
+			background: $primary-color;
+			transform: translateY(-2px);
+			box-shadow: 0 4px 12px rgba($primary-color, 0.3);
+		}
+	}
+}
+
+/** Sidebar specific tweaks - Enhanced for Black & Orange Theme **/
+#sidebar {
+	ul.related-pages {
+		box-shadow: none;
+		padding: 0;
+		z-index: 1;
+		border: 1px solid $border-color;
+		border-radius: 4px;
+		overflow: hidden;
+
+		li {
+			border-bottom: 1px solid $border-color;
+			transition: all 0.3s ease;
+			
+			&:last-child {
+				border-bottom: 0;
+			}
+			
+			&:hover {
+				background: rgba($primary-color, 0.05);
+				
+				a {
+					color: $primary-color;
+				}
+			}
+			
+			a {
+				padding: 0.75rem 1rem;
+				display: block;
+				transition: color 0.3s ease;
+			}
+		}
+	}
+
+	ul.archives {
+		list-style: none;
+		margin-left: 0;
+
+		.label {
+			vertical-align: text-top;
+			background: $dark-color;
+			color: $light-color;
+		}
+		
+		li {
+			padding: 0.5rem 0;
+			border-bottom: 1px solid $border-color;
+			
+			&:last-child {
+				border-bottom: none;
+			}
+			
+			&:hover {
+				background: rgba($primary-color, 0.05);
+			}
+		}
+	}
+}

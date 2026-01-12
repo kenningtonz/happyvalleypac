@@ -1,0 +1,110 @@
+{% extends 'partials/base.html.twig' %}
+
+{% block stylesheets %}
+    {# Features CSS for fundraising styling #}
+    {% do assets.addCss('theme://css-compiled/features'~compress) %}
+    {{ parent() }}
+{% endblock %}
+
+{% block content %}
+        {{ page.content|raw }}
+
+            {% set all_events = page.collection() %}
+
+   <!-- Ongoing Fundraising Programs -->
+        <h2>Ongoing Programs</h2>
+        <section class="ongoing-programs">
+            {% set ongoing_events = [] %}
+            
+            {# Filter ongoing events #}
+            {% for event in all_events %}
+                {% if event.header.event.isOngoing == true %}
+                    {% set ongoing_events = ongoing_events|merge([event]) %}
+                {% endif %}
+            {% endfor %}
+            
+            {% for event in ongoing_events %}
+                {% include 'partials/event-item.html.twig' with {
+                    event: event,
+                    show_image: true,
+                    show_date: false,
+                    show_location: true,
+                    show_description: true,
+                    card_style: 'ongoing'
+                } %}
+            {% endfor %}
+            
+            {% if ongoing_events|length == 0 %}
+                <p class="no-events">No ongoing fundraising programs at this time.</p>
+            {% endif %}
+        </section>
+
+        <!-- One-Time Fundraising Events -->
+        <h2>One-Time Events</h2>
+        <section class="fundraising-events">
+
+            {% set upcoming_events = [] %}
+            
+            {# Filter and collect upcoming one-time events #}
+            {% for event in all_events %}
+                {% if event.header.event.isOngoing == false and event.header.event.start and event.header.event.start != "" %}
+                    {% set event_date = event.header.event.start|date('U') %}
+                    {% set current_date = 'now'|date('U') %}
+                    {% if event_date >= current_date %}
+                        {% set upcoming_events = upcoming_events|merge([event]) %}
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+            
+            {# Sort events by date manually (most recent first) #}
+            {% set sorted_upcoming = [] %}
+            {% set temp_events = upcoming_events %}
+            
+            {% for i in 0..(temp_events|length - 1) %}
+                {% set latest_event = null %}
+                {% set latest_index = -1 %}
+                
+                {% for j in 0..(temp_events|length - 1) %}
+                    {% if temp_events[j] %}
+                        {% set current_date = temp_events[j].header.event.start|date('U') %}
+                        {% if latest_event == null or current_date > latest_event.header.event.start|date('U') %}
+                            {% set latest_event = temp_events[j] %}
+                            {% set latest_index = j %}
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+                
+                {% if latest_event %}
+                    {% set sorted_upcoming = sorted_upcoming|merge([latest_event]) %}
+                    {% set temp_events = temp_events|slice(0, latest_index)|merge(temp_events|slice(latest_index + 1)) %}
+                {% endif %}
+            {% endfor %}
+            
+            {% for event in sorted_upcoming %}
+                {% include 'partials/event-item.html.twig' with {
+                    event: event,
+                    show_image: true,
+                    show_date: true,
+                    show_location: true,
+                    show_description: true,
+                    card_style: 'fundraising'
+                } %}
+            {% endfor %}
+            
+            {% if sorted_upcoming|length == 0 %}
+                <p class="no-events">No upcoming one-time fundraising events at this time.</p>
+            {% endif %}
+        </section>
+
+     
+
+        <!-- Past Fundraising Events -->
+        {% include 'partials/past-events.html.twig' with {
+            collection: page.collection(),
+            title: 'Past Fundraising Events',
+            show_count: true,
+            limit: 6,
+            card_style: 'fundraising',
+            show_ongoing: false
+        } %}
+{% endblock %} 

@@ -1,0 +1,26 @@
+{% block stylesheets %}
+    {# Features CSS for event styling #}
+    {% do assets.addCss('theme://css-compiled/features'~compress) %}
+    {{ parent() }}
+{% endblock %}
+
+<section class="card modular {{ page.header.class }}">
+        {% if page.header.title %}
+            <h2>{{ page.header.title }}</h2>
+        {% endif %}
+        
+        <div class="ordering-steps">
+            {% for step in page.header.steps %}
+            <div class="step">
+                <span class="step-number">{{ step.number }}</span>
+                <div class="step-content">
+                    <h3>{{ step.title }}</h3>
+                    <p>{{ step.description }}</p>
+                    {% if step.note %}
+                    <p class="note"><strong>Note:</strong> {{ step.note }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+</section> 
